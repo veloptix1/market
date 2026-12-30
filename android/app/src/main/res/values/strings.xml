@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Import</string>
+    <string name="title_activity_main">Import</string>
+    <string name="package_name">com.veloptix.market</string>
+    <string name="custom_url_scheme">com.veloptix.market</string>
+</resources>
