@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { fetchNews, type NewsItem } from "@/lib/news";
 
 const SLIDE_MS = 4200;
-const SLIDE_REM = 7;
+const SLIDE_REM = 6;
 
 export default function NewsCarousel() {
   const [items, setItems] = useState<NewsItem[]>([]);
@@ -25,7 +25,7 @@ export default function NewsCarousel() {
 
   if (items.length === 0) {
     return (
-      <div className="flex h-28 items-center">
+      <div className="flex h-24 items-center">
         <p className="text-3xl font-extrabold leading-tight tracking-tight">
           Le marché qui
           <br />
@@ -43,13 +43,13 @@ export default function NewsCarousel() {
       onTouchStart={() => setPaused(true)}
       onTouchEnd={() => setPaused(false)}
     >
-      <div className="h-28 overflow-hidden">
+      <div className="h-24 overflow-hidden">
         <div
           className="transition-transform duration-700 ease-out"
           style={{ transform: `translateY(-${index * SLIDE_REM}rem)` }}
         >
           {items.map((item) => (
-            <div key={item.id} className="flex h-28 items-center gap-4">
+            <div key={item.id} className="flex h-24 items-center gap-4">
               {item.image_url && (
                 <img src={item.image_url} alt="" className="h-20 w-20 shrink-0 rounded-2xl object-cover ring-2 ring-white/40" />
               )}

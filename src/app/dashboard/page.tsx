@@ -141,11 +141,11 @@ export default function Catalogue() {
 
   return (
     <>
-      <section className="bg-hero animate-fade-up relative -mx-4 overflow-hidden px-5 pb-8 pt-8 text-white">
+      <section className="bg-hero animate-fade-up relative -mx-4 overflow-hidden rounded-b-[2.5rem] px-5 pb-6 pt-5 text-white shadow-2xl shadow-brand/20">
         <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 animate-blob rounded-full bg-white/15 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 animate-blob rounded-full bg-rose/15 blur-3xl [animation-delay:2s]" />
         <div className="relative">
-          <p className="mb-4 text-base font-extrabold tracking-[0.3em] text-white">MARKET</p>
+          <p className="mb-3 text-base font-extrabold tracking-[0.3em] text-white">MARKET</p>
           <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-white/70">Nouveautés</p>
           <div className="mt-3">
             <NewsCarousel />
@@ -168,7 +168,7 @@ export default function Catalogue() {
         </div>
       </section>
 
-      <div className="relative z-10 -mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1">
+      <div className="relative z-10 -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1">
         <button onClick={() => pickCategory(null)} className={chip(category === null)}>Tous</button>
         {categories.map((c) => (
           <button key={c.id} onClick={() => pickCategory(c.id)} className={chip(category === c.id)}>
