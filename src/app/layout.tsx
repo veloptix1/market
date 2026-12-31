@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import NativeLinks from "@/components/NativeLinks";
 import RouteGate from "@/components/RouteGate";
 import "./globals.css";
 
@@ -11,6 +12,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="fr">
       <body>
+        <NativeLinks />
         <RouteGate>{children}</RouteGate>
       </body>
     </html>
