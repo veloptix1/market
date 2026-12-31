@@ -13,3 +13,9 @@ export function usePlatform(): Platform {
   }, []);
   return platform;
 }
+
+// Retour dans l'historique de l'application
+export function goBack(fallback = "/") {
+  if (window.history.length > 1) window.history.back();
+  else window.location.href = fallback;
+}

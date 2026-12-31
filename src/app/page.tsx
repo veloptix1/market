@@ -1,5 +1,8 @@
 "use client";
 
+import AppHome from "@/components/AppHome";
+import { usePlatform } from "@/lib/platform";
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import NewsCarousel from "@/components/NewsCarousel";
@@ -41,7 +44,7 @@ const STEPS = [
   { icon: "📦", title: "Reçois", text: "Le solde se règle à l'arrivée.", tone: "from-green/35 to-sky/20" },
 ];
 
-export default function Home() {
+function WebHome() {
   const router = useRouter();
   const [screens, setScreens] = useState<OnboardingScreen[]>([]);
   const [showOnboarding, setShowOnboarding] = useState(false);
@@ -169,4 +172,11 @@ export default function Home() {
       </main>
     </div>
   );
+}
+
+export default function Home() {
+  const platform = usePlatform();
+  if (platform === "unknown") return <div className="min-h-dvh shimmer" />;
+  if (platform === "native") return <AppHome />;
+  return <WebHome />;
 }
