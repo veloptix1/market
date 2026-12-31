@@ -21,7 +21,7 @@ export default function AuthShell({
         <div className="relative mx-auto max-w-md">
           <div className="flex items-center justify-between">
             <a href="/" className="text-sm font-semibold text-white/80">← Accueil</a>
-            <span className="text-sm font-extrabold tracking-[0.25em]">IMPORT</span>
+            <span className="text-sm font-extrabold tracking-[0.25em]">MARKET</span>
           </div>
           <h1 className="mt-8 text-3xl font-extrabold leading-tight tracking-tight">{title}</h1>
           {subtitle && <p className="mt-2 text-white/85">{subtitle}</p>}
@@ -29,7 +29,7 @@ export default function AuthShell({
         </div>
       </div>
 
-      <main className="mx-auto -mt-16 max-w-md px-5 pb-12">
+      <main className="relative z-10 mx-auto -mt-16 max-w-md px-5 pb-12">
         <div className="rounded-3xl bg-white p-6 shadow-2xl ring-1 ring-line">{children}</div>
         {footer && <div className="mt-6 text-center text-sm text-navy/70">{footer}</div>}
       </main>

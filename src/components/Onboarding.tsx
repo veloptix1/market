@@ -62,7 +62,7 @@ export default function Onboarding({
       <div className="pointer-events-none absolute -bottom-28 -left-16 h-80 w-80 rounded-full bg-gold/30 blur-3xl" />
 
       <div className="relative flex items-center justify-between px-6 pt-6">
-        <span className="text-sm font-extrabold tracking-[0.25em] opacity-90">IMPORT</span>
+        <span className="text-sm font-extrabold tracking-[0.25em] opacity-90">MARKET</span>
         <button onClick={onDone} className="rounded-full bg-white/20 px-4 py-1.5 text-sm font-semibold backdrop-blur">
           Passer
         </button>

@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 const icon = (d: ReactNode) => (
-  <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
     {d}
   </svg>
 );
@@ -35,19 +35,19 @@ const ITEMS = [
 export default function BottomNav() {
   const path = usePathname();
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-12px_rgba(43,53,102,0.25)] backdrop-blur">
-      <ul className="mx-auto grid max-w-3xl grid-cols-4">
+    <nav className="fixed inset-x-0 bottom-4 z-40 mx-auto w-[calc(100%-2rem)] max-w-sm rounded-full bg-white/95 p-1.5 shadow-xl shadow-navy/15 ring-1 ring-line backdrop-blur pb-[calc(0.375rem+env(safe-area-inset-bottom))]">
+      <ul className="grid grid-cols-4 gap-1">
         {ITEMS.map((item) => {
           const active = path === item.href;
           return (
             <li key={item.href}>
               <a
                 href={item.href}
-                className={`flex flex-col items-center gap-1 py-2.5 text-xs font-bold transition ${active ? "text-brand" : "text-navy/50"}`}
+                className={`flex items-center justify-center gap-1.5 rounded-full py-2 text-xs font-bold transition ${
+                  active ? "bg-brand text-white shadow-md shadow-brand/30" : "text-navy/50 hover:text-navy"
+                }`}
               >
-                <span className={`flex h-9 w-16 items-center justify-center rounded-2xl transition ${active ? "bg-brand text-white shadow-md shadow-brand/30" : ""}`}>
-                  {item.icon}
-                </span>
+                {item.icon}
                 {item.label}
               </a>
             </li>

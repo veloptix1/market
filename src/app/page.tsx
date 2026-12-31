@@ -63,7 +63,7 @@ export default function Home() {
 
       <header className="bg-sky-gradient text-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-4">
-          <span className="text-xl font-extrabold tracking-tight">Import</span>
+          <span className="text-xl font-extrabold tracking-tight">MARKET</span>
           <div className="flex gap-2">
             <a href="/connexion" className="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">Se connecter</a>
             <a href="/inscription" className="rounded-full bg-green px-3 py-1 text-xs font-bold text-navy">Créer un compte</a>
