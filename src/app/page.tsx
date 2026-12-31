@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Onboarding from "@/components/Onboarding";
 import { errorMessage } from "@/lib/errors";
 import { fetchOnboarding, onboardingVersion, type OnboardingScreen } from "@/lib/onboarding";
@@ -12,6 +13,7 @@ const countries = new Intl.DisplayNames(["fr"], { type: "region" });
 const usd = (n: number) => n.toLocaleString("fr-FR", { style: "currency", currency: "USD" });
 
 export default function Home() {
+  const router = useRouter();
   const [screens, setScreens] = useState<OnboardingScreen[]>([]);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
@@ -52,6 +54,7 @@ export default function Home() {
   const finishOnboarding = () => {
     localStorage.setItem(`import-onboarding:${onboardingVersion(screens)}`, "1");
     setShowOnboarding(false);
+    router.push("/inscription");
   };
 
   return (
@@ -61,7 +64,9 @@ export default function Home() {
       <header className="bg-sky-gradient text-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-4">
           <span className="text-xl font-extrabold tracking-tight">Import</span>
-          <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">Précommandes</span>
+          <a href="/inscription" className="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">
+            Créer un compte
+          </a>
         </div>
       </header>
 
