@@ -25,7 +25,7 @@ const TONES: Record<string, string> = {
 const toneOf = (platform: string) => TONES[platform.toLowerCase()] ?? "from-sky to-brand";
 
 export default function Precommandes() {
-  const [tab, setTab] = useState<"orders" | "partners">("orders");
+  const [tab, setTab] = useState<"orders" | "partners">("partners");
   const [rows, setRows] = useState<Row[]>([]);
   const [links, setLinks] = useState<AffiliateLink[]>([]);
   const [loading, setLoading] = useState(true);
