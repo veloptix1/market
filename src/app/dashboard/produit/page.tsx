@@ -21,6 +21,7 @@ export default function ProduitPage() {
   const [product, setProduct] = useState<Product | null>(null);
   const [categoryName, setCategoryName] = useState<string | null>(null);
   const [referral, setReferral] = useState<string | null>(null);
+  const [isOwner, setIsOwner] = useState(false);
   const [origin, setOrigin] = useState("");
   const [index, setIndex] = useState(0);
   const [ordering, setOrdering] = useState(false);
@@ -52,6 +53,7 @@ export default function ProduitPage() {
               .eq("user_id", u.user.id)
               .maybeSingle();
             setReferral(profile?.referral_code ?? null);
+            setIsOwner(u.user.id === p.owner_id);
           }
         }
       } catch (e) {
@@ -193,7 +195,13 @@ export default function ProduitPage() {
         </section>
       )}
 
-      <div className="mt-6 grid grid-cols-2 gap-3">
+      {isOwner && (
+        <a href={`/dashboard/produit/modifier?id=${product.id}`} className="mt-6 flex items-center justify-center gap-2 rounded-2xl bg-navy py-4 font-extrabold text-white shadow-lg shadow-navy/20 transition active:scale-[0.98]">
+          ✎ Modifier mon produit
+        </a>
+      )}
+
+      <div className="mt-4 grid grid-cols-2 gap-3">
         <button
           onClick={share}
           disabled={!referral}
