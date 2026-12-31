@@ -1,6 +1,8 @@
 import { supabase } from "@/lib/supabase";
 
 export type Spec = { label: string; value: string };
+export type Kind = "physique" | "formation" | "en_ligne" | "service";
+export type DeliveryZone = { country: string; city: string; details: string };
 
 export type Product = {
   id: number;
@@ -8,20 +10,29 @@ export type Product = {
   description: string | null;
   image_url: string | null;
   photos: string[] | null;
+  kind: Kind;
   origin: string;
   price_usd: number;
   promo_price_usd: number | null;
   lead_days: number;
   stock: number | null;
   specs: Spec[] | null;
+  delivery: DeliveryZone[] | null;
   category_id: number | null;
   owner_id: string | null;
 };
 
 export type Category = { id: number; name: string };
 
+export const KIND_LABEL: Record<Kind, string> = {
+  physique: "Produit physique",
+  formation: "Formation",
+  en_ligne: "Produit en ligne",
+  service: "Service",
+};
+
 const COLUMNS =
-  "id,name,description,image_url,photos,origin,price_usd,promo_price_usd,lead_days,stock,specs,category_id,owner_id";
+  "id,name,description,image_url,photos,kind,origin,price_usd,promo_price_usd,lead_days,stock,specs,delivery,category_id,owner_id";
 
 export const usd = (n: number) => n.toLocaleString("fr-FR", { style: "currency", currency: "USD" });
 export const countryName = new Intl.DisplayNames(["fr"], { type: "region" });

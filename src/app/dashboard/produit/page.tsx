@@ -5,6 +5,7 @@ import OrderSheet from "@/components/OrderSheet";
 import { flag } from "@/lib/countries";
 import { errorMessage } from "@/lib/errors";
 import {
+  KIND_LABEL,
   countryName,
   discountPct,
   fetchCategories,
@@ -122,6 +123,7 @@ export default function ProduitPage() {
 
       <section className="mt-5 rounded-3xl bg-white p-5 shadow-md ring-1 ring-line">
         <div className="flex flex-wrap gap-2">
+          <span className="rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">{KIND_LABEL[product.kind]}</span>
           {categoryName && <span className="rounded-full bg-orange/15 px-3 py-1 text-xs font-bold text-orange">{categoryName}</span>}
           <span className="rounded-full bg-surface px-3 py-1 text-xs font-bold">{flag(product.origin)} {countryName.of(product.origin)}</span>
         </div>
@@ -140,7 +142,7 @@ export default function ProduitPage() {
         <div className="mt-5 grid grid-cols-3 gap-2 text-center">
           <div className="rounded-2xl bg-surface p-3">
             <p className="text-xs text-navy/50">Délai</p>
-            <p className="mt-1 font-extrabold">{product.lead_days} j</p>
+            <p className="mt-1 font-extrabold">{product.kind === "physique" || product.kind === "service" ? `${product.lead_days} j` : "Immédiat"}</p>
           </div>
           <div className="rounded-2xl bg-surface p-3">
             <p className="text-xs text-navy/50">Disponible</p>
@@ -152,6 +154,23 @@ export default function ProduitPage() {
           </div>
         </div>
       </section>
+
+      {(product.delivery ?? []).length > 0 && (
+        <section className="mt-5 rounded-3xl bg-white p-5 shadow-md ring-1 ring-line">
+          <h2 className="font-extrabold">{product.kind === "physique" || product.kind === "service" ? "Livraison" : "Accès"}</h2>
+          <ul className="mt-3 flex flex-col gap-3">
+            {(product.delivery ?? []).map((z, i) => (
+              <li key={i} className="rounded-2xl bg-surface p-4">
+                <p className="font-bold">
+                  {flag(z.country)} {countryName.of(z.country)}
+                  {z.city ? ` · ${z.city}` : ""}
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-navy/70">{z.details}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {product.description && (
         <section className="mt-5 rounded-3xl bg-white p-5 shadow-md ring-1 ring-line">
@@ -186,7 +205,7 @@ export default function ProduitPage() {
           onClick={() => setOrdering(true)}
           className="rounded-2xl bg-green py-4 font-extrabold text-navy shadow-lg shadow-navy/20 active:scale-[0.98]"
         >
-          Précommander
+          {product.kind === "physique" ? "Précommander" : "Acheter"}
         </button>
       </div>
 
