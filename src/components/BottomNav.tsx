@@ -12,6 +12,11 @@ const icon = (d: ReactNode) => (
 
 const ITEMS = [
   {
+    href: "/dashboard",
+    label: "Accueil",
+    icon: icon(<><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></>),
+  },
+  {
     href: "/dashboard/publier",
     label: "Publier",
     icon: icon(<><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z" /><path d="M16 9a4 4 0 0 1 0 6" /></>),
@@ -50,7 +55,7 @@ export default function BottomNav() {
     <nav className="fixed inset-x-0 bottom-4 z-40 mx-auto w-[calc(100%-2rem)] max-w-sm rounded-full bg-sky-gradient p-1.5 shadow-2xl shadow-brand/40 ring-1 ring-white/25">
       <ul className="grid gap-1" style={{ gridTemplateColumns: `repeat(${items.length || 1}, minmax(0, 1fr))` }}>
         {items.map((item) => {
-          const active = path === item.href || path.startsWith(item.href + "/");
+          const active = path === item.href || (item.href !== "/dashboard" && path.startsWith(item.href + "/"));
           return (
             <li key={item.href}>
               <a

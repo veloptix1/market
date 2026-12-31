@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import NewsCarousel from "@/components/NewsCarousel";
+import AppCatalogue from "@/components/AppCatalogue";
+import { usePlatform } from "@/lib/platform";
 import { fetchCatalogPartners, promoActive, trackClick, type AffiliateLink } from "@/lib/affiliate";
 import { flag } from "@/lib/countries";
 import { errorMessage } from "@/lib/errors";
@@ -110,7 +112,7 @@ function PartnerCard({ l, index, catName }: { l: AffiliateLink; index: number; c
   );
 }
 
-export default function Catalogue() {
+function WebCatalogue() {
   const [products, setProducts] = useState<Product[]>([]);
   const [partners, setPartners] = useState<AffiliateLink[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -260,4 +262,11 @@ export default function Catalogue() {
       )}
     </div>
   );
+}
+
+export default function Catalogue() {
+  const platform = usePlatform();
+  if (platform === "unknown") return <div className="min-h-dvh shimmer" />;
+  if (platform === "native") return <AppCatalogue />;
+  return <WebCatalogue />;
 }
