@@ -15,7 +15,9 @@ export default function Conditions() {
       <p>Les délais sont indicatifs. Pour les formations et produits en ligne, l'accès est fourni après confirmation du paiement.</p>
       <h2>6. Parrainage et gains</h2>
       <p>Les gains de parrainage sont calculés selon les règles en vigueur au moment de la commande et versés selon les conditions affichées dans l'espace Gains.</p>
-      <h2>7. Contact</h2>
+      <h2>7. Liens partenaires</h2>
+      <p>Certains produits présentés sur MARKET sont proposés par des plateformes partenaires via des liens d'affiliation. MARKET peut recevoir une commission si tu achètes via ces liens. Cela ne change pas le prix que tu paies. Les conditions de vente sont celles de la plateforme concernée.</p>
+      <h2>8. Contact</h2>
       <p>Pour toute question, utilise le support depuis la page Profil, section Aide et support.</p>
     </Legal>
   );
