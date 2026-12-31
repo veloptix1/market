@@ -11,7 +11,7 @@ import { supabase } from "@/lib/supabase";
 const field = "w-full rounded-xl border border-line bg-white p-3 outline-none focus:border-brand";
 const button = "rounded-xl bg-brand px-5 py-3 font-semibold text-white disabled:opacity-50";
 
-type Tab = "pages" | "onboarding" | "news";
+type Tab = "pages" | "onboarding" | "news" | "vedettes";
 type Draft = { title: string; body: string; image_url: string; link_url: string };
 const EMPTY_DRAFT: Draft = { title: "", body: "", image_url: "", link_url: "" };
 
@@ -28,6 +28,24 @@ export default function Admin() {
   const [msg, setMsg] = useState("");
 
   const loadNews = async () => setNews(await fetchNews(true));
+
+  const [catalog, setCatalog] = useState<{ id: number; name: string; featured: boolean; active: boolean; price_fcfa: number }[]>([]);
+  const loadCatalog = async () => {
+    if (!supabase) return;
+    const { data } = await supabase
+      .from("products")
+      .select("id,name,featured,active,price_fcfa")
+      .order("featured", { ascending: false })
+      .order("created_at", { ascending: false });
+    setCatalog((data ?? []) as { id: number; name: string; featured: boolean; active: boolean; price_fcfa: number }[]);
+  };
+  const toggleFeatured = async (id: number, next: boolean) => {
+    if (!supabase) return;
+    const { error } = await supabase.from("products").update({ featured: next }).eq("id", id);
+    if (error) return setMsg(errorMessage(error));
+    setCatalog((list) => list.map((p) => (p.id === id ? { ...p, featured: next } : p)));
+    setMsg(next ? "Produit mis en vedette" : "Produit retiré des vedettes");
+  };
 
   const load = async () => {
     if (!supabase) {
@@ -49,6 +67,7 @@ export default function Admin() {
       setScreens(await fetchOnboarding(true));
       setPages(await fetchPages());
       await loadNews();
+      await loadCatalog();
     }
   };
 
@@ -170,6 +189,7 @@ export default function Admin() {
     { key: "news", label: "Actualités" },
     { key: "pages", label: "Pages" },
     { key: "onboarding", label: "Onboarding" },
+    { key: "vedettes", label: "Vedettes" },
   ];
 
   return (
@@ -181,7 +201,7 @@ export default function Admin() {
         </button>
       </header>
 
-      <div className="mb-5 grid grid-cols-3 gap-2 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-line">
+      <div className="mb-5 grid grid-cols-4 gap-2 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-line">
         {TABS.map((t) => (
           <button
             key={t.key}
@@ -237,6 +257,28 @@ export default function Admin() {
             </div>
           ))}
           {news.length === 0 && <p className="text-sm text-navy/50">Aucune actualité pour le moment.</p>}
+        </section>
+      )}
+
+      {tab === "vedettes" && (
+        <section className="flex flex-col gap-3">
+          <p className="text-sm text-navy/60">Choisis les produits affichés en vedette sur l'accueil. Si aucun n'est choisi, les plus récents sont affichés.</p>
+          {catalog.map((p) => (
+            <div key={p.id} className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-line">
+              <div className="min-w-0">
+                <p className="truncate font-bold">{p.name}</p>
+                <p className="text-xs text-navy/50">{p.active ? "Publié" : "Masqué"} · {p.price_fcfa.toLocaleString("fr-FR")} FCFA</p>
+              </div>
+              <button
+                onClick={() => toggleFeatured(p.id, !p.featured)}
+                aria-label={p.featured ? "Retirer des vedettes" : "Mettre en vedette"}
+                className={`shrink-0 rounded-full px-4 py-2 text-xs font-extrabold transition ${p.featured ? "bg-gradient-to-r from-gold to-rose text-white shadow-md" : "bg-surface text-navy"}`}
+              >
+                {p.featured ? "★ En vedette" : "Mettre en vedette"}
+              </button>
+            </div>
+          ))}
+          {catalog.length === 0 && <p className="text-sm text-navy/50">Aucun produit pour le moment.</p>}
         </section>
       )}
 

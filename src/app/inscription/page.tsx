@@ -430,7 +430,7 @@ export default function Inscription() {
           <div>
             <label className={`flex items-start gap-3 rounded-2xl p-4 text-sm ${errors.terms ? "bg-rose/10" : "bg-surface"}`}>
               <input type="checkbox" className="mt-0.5 h-4 w-4 accent-brand" checked={form.terms} onChange={(e) => set("terms", e.target.checked)} />
-              <span>J'accepte les conditions d'utilisation et la politique de confidentialité.</span>
+              <span>J'accepte les <a href="/conditions" className="font-bold text-brand underline">conditions d'utilisation</a> et la <a href="/confidentialite" className="font-bold text-brand underline">politique de confidentialité</a>.</span>
             </label>
             {errors.terms && <p className="mt-1.5 text-xs font-semibold text-rose">{errors.terms}</p>}
           </div>

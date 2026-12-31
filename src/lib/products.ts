@@ -20,6 +20,7 @@ export type Product = {
   delivery: DeliveryZone[] | null;
   category_id: number | null;
   owner_id: string | null;
+  featured: boolean;
 };
 
 export type Category = { id: number; name: string };
@@ -32,7 +33,7 @@ export const KIND_LABEL: Record<Kind, string> = {
 };
 
 const COLUMNS =
-  "id,name,description,image_url,photos,kind,origin,price_fcfa,promo_price_fcfa,lead_days,stock,specs,delivery,category_id,owner_id";
+  "id,name,description,image_url,photos,kind,origin,price_fcfa,promo_price_fcfa,lead_days,stock,specs,delivery,category_id,owner_id,featured";
 
 export const money = (n: number) => `${Math.round(n).toLocaleString("fr-FR")} FCFA`;
 export const countryName = new Intl.DisplayNames(["fr"], { type: "region" });
@@ -73,4 +74,25 @@ export async function fetchCategories(): Promise<Category[]> {
     .order("name");
   if (error) throw error;
   return (data ?? []) as Category[];
+}
+
+export async function fetchFeatured(): Promise<Product[]> {
+  if (!supabase) throw new Error("Supabase non configuré");
+  const { data, error } = await supabase
+    .from("products")
+    .select(COLUMNS)
+    .eq("active", true)
+    .eq("featured", true)
+    .order("created_at", { ascending: false })
+    .limit(10);
+  if (error) throw error;
+  if (data && data.length) return data as unknown as Product[];
+  const { data: latest, error: e2 } = await supabase
+    .from("products")
+    .select(COLUMNS)
+    .eq("active", true)
+    .order("created_at", { ascending: false })
+    .limit(6);
+  if (e2) throw e2;
+  return (latest ?? []) as unknown as Product[];
 }
