@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import CountrySelect from "@/components/CountrySelect";
 import { ACTIVITIES } from "@/lib/activities";
 import { fetchCountries, type Country } from "@/lib/countries";
@@ -49,6 +50,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 }
 
 export default function Inscription() {
+  const router = useRouter();
   const [step, setStep] = useState<1 | 2>(1);
   const [form, setForm] = useState<Form>(EMPTY);
   const [countries, setCountries] = useState<Country[]>([]);
@@ -143,7 +145,11 @@ export default function Inscription() {
       if (signErr) throw signErr;
 
       localStorage.removeItem("import-ref");
-      setDone(data.session ? "ok" : "confirm");
+      if (data.session) {
+        router.push("/dashboard");
+        return;
+      }
+      setDone("confirm");
     } catch (err) {
       setError(errorMessage(err));
     } finally {
