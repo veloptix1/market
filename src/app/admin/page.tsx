@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import ImageUploader from "@/components/ImageUploader";
 import { errorMessage } from "@/lib/errors";
 import { fetchOnboarding, type OnboardingScreen } from "@/lib/onboarding";
 import { fetchNews, type NewsItem } from "@/lib/news";
@@ -202,7 +203,7 @@ export default function Admin() {
             <div className="flex flex-col gap-3">
               <input className={field} placeholder="Titre" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
               <textarea className={field} rows={2} placeholder="Texte (facultatif)" value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} />
-              <input className={field} placeholder="URL de l'image (facultatif)" value={draft.image_url} onChange={(e) => setDraft({ ...draft, image_url: e.target.value })} />
+              <ImageUploader label="Image (facultatif)" value={draft.image_url || null} onChange={(url) => setDraft({ ...draft, image_url: url ?? "" })} />
               <input className={field} placeholder="Lien « En savoir plus » (facultatif)" value={draft.link_url} onChange={(e) => setDraft({ ...draft, link_url: e.target.value })} />
               <button onClick={addNews} className={`${button} self-start`}>Ajouter l'actualité</button>
             </div>
@@ -219,7 +220,7 @@ export default function Admin() {
               <div className="flex flex-col gap-3">
                 <input className={field} value={n.title} onChange={(e) => updateNews(i, { title: e.target.value })} />
                 <textarea className={field} rows={2} value={n.body} onChange={(e) => updateNews(i, { body: e.target.value })} />
-                <input className={field} placeholder="URL de l'image" value={n.image_url ?? ""} onChange={(e) => updateNews(i, { image_url: e.target.value })} />
+                <ImageUploader label="Image" value={n.image_url} onChange={(url) => updateNews(i, { image_url: url })} />
                 <input className={field} placeholder="Lien" value={n.link_url ?? ""} onChange={(e) => updateNews(i, { link_url: e.target.value })} />
                 <div className="flex items-center gap-4">
                   <label className="flex items-center gap-2 text-sm">
@@ -268,7 +269,7 @@ export default function Admin() {
               <div className="flex flex-col gap-3">
                 <input className={field} placeholder="Titre" value={s.title} onChange={(e) => update(i, { title: e.target.value })} />
                 <textarea className={field} rows={3} placeholder="Texte" value={s.body} onChange={(e) => update(i, { body: e.target.value })} />
-                <input className={field} placeholder="URL de l'image (optionnel)" value={s.image_url ?? ""} onChange={(e) => update(i, { image_url: e.target.value })} />
+                <ImageUploader label="Image (facultatif)" value={s.image_url} onChange={(url) => update(i, { image_url: url })} />
                 <input className={field} placeholder="Texte du bouton" value={s.cta_label} onChange={(e) => update(i, { cta_label: e.target.value })} />
                 <label className="flex items-center gap-2 text-sm">
                   <input type="checkbox" className="accent-brand" checked={s.active} onChange={(e) => update(i, { active: e.target.checked })} />
