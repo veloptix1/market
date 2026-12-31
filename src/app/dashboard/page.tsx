@@ -1,17 +1,25 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import OrderSheet from "@/components/OrderSheet";
 import { flag } from "@/lib/countries";
 import { errorMessage } from "@/lib/errors";
-import { countryName, fetchCategories, fetchCatalog, usd, type Category, type Product } from "@/lib/products";
+import {
+  countryName,
+  discountPct,
+  fetchCatalog,
+  fetchCategories,
+  finalPrice,
+  photosOf,
+  usd,
+  type Category,
+  type Product,
+} from "@/lib/products";
 
 export default function Catalogue() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<number | null>(null);
-  const [selected, setSelected] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -71,46 +79,47 @@ export default function Catalogue() {
       ) : list.length === 0 ? (
         <p className="mt-6 rounded-2xl bg-white p-6 text-center text-navy/60 shadow-sm">Aucun produit pour le moment.</p>
       ) : (
-        <ul className="mt-5 grid gap-4 sm:grid-cols-2">
-          {list.map((p) => (
-            <li key={p.id} className="overflow-hidden rounded-3xl bg-white shadow-md ring-1 ring-line">
-              <div className="relative h-36 bg-sky-gradient">
-                {p.image_url ? (
-                  <img src={p.image_url} alt="" className="h-full w-full object-cover" />
-                ) : (
-                  <div className="flex h-full items-center justify-center text-5xl font-extrabold text-white/90">
-                    {p.name.charAt(0).toUpperCase()}
+        <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {list.map((p) => {
+            const photo = photosOf(p)[0];
+            const pct = discountPct(p);
+            return (
+              <li key={p.id}>
+                <a
+                  href={`/dashboard/produit?id=${p.id}`}
+                  className="block overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-line transition active:scale-[0.98]"
+                >
+                  <div className="relative aspect-square bg-sky-gradient">
+                    {photo ? (
+                      <img src={photo} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-4xl font-extrabold text-white/90">
+                        {p.name.charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                    {pct > 0 && (
+                      <span className="absolute left-2 top-2 rounded-full bg-rose px-2 py-0.5 text-[11px] font-extrabold text-white">
+                        -{pct}%
+                      </span>
+                    )}
                   </div>
-                )}
-                {catName(p) && (
-                  <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-xs font-bold text-orange">
-                    {catName(p)}
-                  </span>
-                )}
-              </div>
-
-              <div className="p-5">
-                <p className="text-lg font-bold">{p.name}</p>
-                {p.description && <p className="mt-1 line-clamp-2 text-sm text-navy/60">{p.description}</p>}
-
-                <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
-                  <span className="rounded-full bg-surface px-3 py-1">{flag(p.origin)} {countryName.of(p.origin)}</span>
-                  <span className="rounded-full bg-gold/20 px-3 py-1 text-orange">{p.lead_days} jours</span>
-                </div>
-
-                <div className="mt-4 flex items-end justify-between gap-3">
-                  <p className="text-2xl font-extrabold text-brand">{usd(p.price_usd)}</p>
-                  <button onClick={() => setSelected(p)} className="rounded-2xl bg-green px-5 py-3 font-extrabold text-navy shadow-md shadow-navy/10 active:scale-[0.98]">
-                    Précommander
-                  </button>
-                </div>
-              </div>
-            </li>
-          ))}
+                  <div className="p-3">
+                    <p className="line-clamp-2 min-h-[2.5rem] text-sm font-bold leading-snug">{p.name}</p>
+                    <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
+                      <span className="text-base font-extrabold text-brand">{usd(finalPrice(p))}</span>
+                      {pct > 0 && <span className="text-xs text-navy/40 line-through">{usd(p.price_usd)}</span>}
+                    </div>
+                    <p className="mt-1 truncate text-[11px] text-navy/50">
+                      {flag(p.origin)} {countryName.of(p.origin)}
+                      {catName(p) ? ` · ${catName(p)}` : ""}
+                    </p>
+                  </div>
+                </a>
+              </li>
+            );
+          })}
         </ul>
       )}
-
-      {selected && <OrderSheet product={selected} onClose={() => setSelected(null)} />}
     </>
   );
 }

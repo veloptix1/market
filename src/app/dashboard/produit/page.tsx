@@ -1,0 +1,202 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import OrderSheet from "@/components/OrderSheet";
+import { flag } from "@/lib/countries";
+import { errorMessage } from "@/lib/errors";
+import {
+  countryName,
+  discountPct,
+  fetchCategories,
+  fetchProduct,
+  finalPrice,
+  photosOf,
+  usd,
+  type Product,
+} from "@/lib/products";
+import { supabase } from "@/lib/supabase";
+
+export default function ProduitPage() {
+  const [product, setProduct] = useState<Product | null>(null);
+  const [categoryName, setCategoryName] = useState<string | null>(null);
+  const [referral, setReferral] = useState<string | null>(null);
+  const [origin, setOrigin] = useState("");
+  const [index, setIndex] = useState(0);
+  const [ordering, setOrdering] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setOrigin(window.location.origin);
+    const id = Number(new URLSearchParams(window.location.search).get("id"));
+    if (!id) {
+      setError("Produit introuvable");
+      setLoading(false);
+      return;
+    }
+    (async () => {
+      try {
+        const p = await fetchProduct(id);
+        if (!p) throw new Error("Ce produit n'est plus disponible");
+        setProduct(p);
+        const cats = await fetchCategories();
+        setCategoryName(cats.find((c) => c.id === p.category_id)?.name ?? null);
+        if (supabase) {
+          const { data: u } = await supabase.auth.getUser();
+          if (u.user) {
+            const { data: profile } = await supabase
+              .from("profiles")
+              .select("referral_code")
+              .eq("user_id", u.user.id)
+              .maybeSingle();
+            setReferral(profile?.referral_code ?? null);
+          }
+        }
+      } catch (e) {
+        setError(errorMessage(e));
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, []);
+
+  const flash = (text: string) => {
+    setToast(text);
+    setTimeout(() => setToast(null), 2000);
+  };
+
+  const share = async () => {
+    if (!product || !referral) return;
+    const link = `${origin}/inscription?ref=${referral}`;
+    const text = `🛒 ${product.name}\n💰 ${usd(finalPrice(product))}\n\nCommande sur MARKET : ${link}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      flash("Message copié");
+    } catch {
+      flash("Copie impossible");
+    }
+  };
+
+  if (loading) return <p className="text-navy/60">Chargement…</p>;
+  if (error || !product) {
+    return (
+      <div className="rounded-3xl bg-white p-8 text-center shadow-md ring-1 ring-line">
+        <p className="font-bold text-rose">{error ?? "Produit introuvable"}</p>
+        <a href="/dashboard" className="mt-4 inline-block font-bold text-brand">← Retour au catalogue</a>
+      </div>
+    );
+  }
+
+  const photos = photosOf(product);
+  const pct = discountPct(product);
+  const specs = product.specs ?? [];
+
+  return (
+    <>
+      <a href="/dashboard" className="mb-4 inline-block text-sm font-bold text-brand">← Catalogue</a>
+
+      <section className="overflow-hidden rounded-3xl bg-white shadow-md ring-1 ring-line">
+        <div
+          className="flex snap-x snap-mandatory overflow-x-auto bg-sky-gradient"
+          onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
+        >
+          {photos.length ? (
+            photos.map((src, i) => (
+              <img key={i} src={src} alt="" className="aspect-square w-full shrink-0 snap-center object-cover" />
+            ))
+          ) : (
+            <div className="flex aspect-square w-full items-center justify-center text-7xl font-extrabold text-white/90">
+              {product.name.charAt(0).toUpperCase()}
+            </div>
+          )}
+        </div>
+        {photos.length > 1 && (
+          <div className="flex justify-center gap-1.5 py-3">
+            {photos.map((_, i) => (
+              <span key={i} className={`h-1.5 rounded-full transition-all ${i === index ? "w-6 bg-brand" : "w-1.5 bg-line"}`} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="mt-5 rounded-3xl bg-white p-5 shadow-md ring-1 ring-line">
+        <div className="flex flex-wrap gap-2">
+          {categoryName && <span className="rounded-full bg-orange/15 px-3 py-1 text-xs font-bold text-orange">{categoryName}</span>}
+          <span className="rounded-full bg-surface px-3 py-1 text-xs font-bold">{flag(product.origin)} {countryName.of(product.origin)}</span>
+        </div>
+        <h1 className="mt-3 text-2xl font-extrabold leading-tight">{product.name}</h1>
+
+        <div className="mt-4 flex flex-wrap items-end gap-3">
+          <span className="text-3xl font-extrabold text-brand">{usd(finalPrice(product))}</span>
+          {pct > 0 && (
+            <>
+              <span className="text-base text-navy/40 line-through">{usd(product.price_usd)}</span>
+              <span className="rounded-full bg-rose px-2.5 py-1 text-xs font-extrabold text-white">-{pct}%</span>
+            </>
+          )}
+        </div>
+
+        <div className="mt-5 grid grid-cols-3 gap-2 text-center">
+          <div className="rounded-2xl bg-surface p-3">
+            <p className="text-xs text-navy/50">Délai</p>
+            <p className="mt-1 font-extrabold">{product.lead_days} j</p>
+          </div>
+          <div className="rounded-2xl bg-surface p-3">
+            <p className="text-xs text-navy/50">Disponible</p>
+            <p className="mt-1 font-extrabold">{product.stock ?? "—"}</p>
+          </div>
+          <div className="rounded-2xl bg-surface p-3">
+            <p className="text-xs text-navy/50">Acompte</p>
+            <p className="mt-1 font-extrabold">30 %</p>
+          </div>
+        </div>
+      </section>
+
+      {product.description && (
+        <section className="mt-5 rounded-3xl bg-white p-5 shadow-md ring-1 ring-line">
+          <h2 className="font-extrabold">Description</h2>
+          <p className="mt-2 whitespace-pre-line leading-relaxed text-navy/75">{product.description}</p>
+        </section>
+      )}
+
+      {specs.length > 0 && (
+        <section className="mt-5 rounded-3xl bg-white p-5 shadow-md ring-1 ring-line">
+          <h2 className="font-extrabold">Caractéristiques</h2>
+          <dl className="mt-3 divide-y divide-line">
+            {specs.map((s, i) => (
+              <div key={i} className="flex justify-between gap-4 py-3 text-sm">
+                <dt className="text-navy/60">{s.label}</dt>
+                <dd className="text-right font-semibold">{s.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+
+      <div className="mt-6 grid grid-cols-2 gap-3">
+        <button
+          onClick={share}
+          disabled={!referral}
+          className="rounded-2xl border-2 border-brand/20 py-4 font-bold text-brand disabled:opacity-40"
+        >
+          Partager
+        </button>
+        <button
+          onClick={() => setOrdering(true)}
+          className="rounded-2xl bg-green py-4 font-extrabold text-navy shadow-lg shadow-navy/20 active:scale-[0.98]"
+        >
+          Précommander
+        </button>
+      </div>
+
+      {ordering && <OrderSheet product={product} onClose={() => setOrdering(false)} />}
+
+      {toast && (
+        <div className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white shadow-lg">
+          {toast}
+        </div>
+      )}
+    </>
+  );
+}

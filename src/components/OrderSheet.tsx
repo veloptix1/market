@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { flag, type Country } from "@/lib/countries";
 import { errorMessage } from "@/lib/errors";
-import { usd, type Product } from "@/lib/products";
+import { finalPrice, usd, type Product } from "@/lib/products";
 import { supabase } from "@/lib/supabase";
 
 export default function OrderSheet({
@@ -36,7 +36,7 @@ export default function OrderSheet({
     })();
   }, []);
 
-  const total = product.price_usd * quantity;
+  const total = finalPrice(product) * quantity;
   const deposit = total * 0.3;
 
   const submit = async () => {
@@ -64,7 +64,7 @@ export default function OrderSheet({
         ) : (
           <>
             <h2 className="text-xl font-extrabold">{product.name}</h2>
-            <p className="mt-1 text-sm text-navy/60">{usd(product.price_usd)} l'unité · livraison en {product.lead_days} jours</p>
+            <p className="mt-1 text-sm text-navy/60">{usd(finalPrice(product))} l'unité · livraison en {product.lead_days} jours</p>
 
             <div className="mt-6">
               <p className="mb-2 text-sm font-bold">Quantité</p>
