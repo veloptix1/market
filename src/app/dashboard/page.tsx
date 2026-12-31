@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { flag } from "@/lib/countries";
 import { errorMessage } from "@/lib/errors";
+import NewsCarousel from "@/components/NewsCarousel";
 import {
   countryName,
   discountPct,
@@ -140,21 +141,19 @@ export default function Catalogue() {
 
   return (
     <>
-      <section className="relative -mx-4 overflow-hidden bg-sky-gradient px-5 pb-10 pt-6 text-white">
+      <section className="bg-hero animate-fade-up relative -mx-4 overflow-hidden rounded-b-[2.5rem] px-5 pb-7 pt-5 text-white shadow-2xl shadow-rose/20">
         <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 animate-blob rounded-full bg-white/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 -left-10 h-64 w-64 animate-blob rounded-full bg-gold/25 blur-3xl [animation-delay:2s]" />
+        <div className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 animate-blob rounded-full bg-rose/25 blur-3xl [animation-delay:2s]" />
         <div className="relative">
-          <p className="animate-fade-up text-xs font-bold uppercase tracking-[0.3em] text-white/70">Nouveautés</p>
-          <h1 className="animate-fade-up mt-2 text-3xl font-extrabold leading-tight [animation-delay:80ms]">
-            Le marché qui
-            <br />
-            voyage pour toi.
-          </h1>
-          <p className="animate-fade-up mt-2 text-sm text-white/80 [animation-delay:160ms]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-white/70">Nouveautés</p>
+          <div className="mt-3">
+            <NewsCarousel />
+          </div>
+          <p className="mt-3 text-xs font-semibold text-white/75">
             {loading ? "Chargement des produits…" : `${products.length} produit${products.length > 1 ? "s" : ""} disponible${products.length > 1 ? "s" : ""}`}
           </p>
 
-          <div className="animate-fade-up mt-5 rounded-2xl bg-white/15 p-1.5 ring-1 ring-white/30 backdrop-blur [animation-delay:240ms]">
+          <div className="mt-4 rounded-full bg-white/15 p-1.5 ring-1 ring-white/30 backdrop-blur">
             <input
               value={query}
               onChange={(e) => {
@@ -162,7 +161,7 @@ export default function Catalogue() {
                 setPage(1);
               }}
               placeholder="Rechercher un produit…"
-              className="w-full rounded-xl bg-white px-4 py-3.5 text-navy shadow-inner outline-none placeholder:text-navy/40 focus:ring-4 focus:ring-white/40"
+              className="w-full rounded-full bg-white px-5 py-3.5 text-navy shadow-inner outline-none placeholder:text-navy/40 focus:ring-4 focus:ring-white/40"
             />
           </div>
         </div>

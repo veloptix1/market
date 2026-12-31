@@ -25,7 +25,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-dvh pb-24">
-      <header className="sticky top-0 z-40 bg-sky-gradient text-white">
+      <header className="bg-sky-gradient text-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-4">
           <a href="/dashboard" className="text-xl font-extrabold tracking-tight">MARKET</a>
           <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">Catalogue</span>

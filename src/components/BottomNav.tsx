@@ -47,7 +47,7 @@ export default function BottomNav() {
   });
 
   return (
-    <nav className="fixed inset-x-0 bottom-4 z-40 mx-auto w-[calc(100%-2rem)] max-w-sm rounded-full bg-white/95 p-1.5 shadow-xl shadow-navy/15 ring-1 ring-line backdrop-blur">
+    <nav className="fixed inset-x-0 bottom-4 z-40 mx-auto w-[calc(100%-2rem)] max-w-sm rounded-full bg-sky-gradient p-1.5 shadow-2xl shadow-brand/40 ring-1 ring-white/25">
       <ul className="grid gap-1" style={{ gridTemplateColumns: `repeat(${items.length || 1}, minmax(0, 1fr))` }}>
         {items.map((item) => {
           const active = path === item.href;
@@ -56,7 +56,7 @@ export default function BottomNav() {
               <a
                 href={item.href}
                 className={`flex items-center justify-center gap-1.5 rounded-full py-2 text-xs font-bold transition ${
-                  active ? "bg-brand text-white shadow-md shadow-brand/30" : "text-navy/50 hover:text-navy"
+                  active ? "bg-white text-brand shadow-lg" : "text-white/75 hover:text-white"
                 }`}
               >
                 {item.icon}

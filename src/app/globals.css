@@ -73,3 +73,9 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+.bg-hero {
+  background:
+    radial-gradient(120% 80% at 100% 110%, rgba(244, 59, 99, 0.55) 0%, rgba(244, 59, 99, 0) 55%),
+    linear-gradient(160deg, #19c3ef 0%, #1270f0 55%, #0b4fd0 100%);
+}

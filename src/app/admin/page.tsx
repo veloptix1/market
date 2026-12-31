@@ -3,23 +3,30 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { errorMessage } from "@/lib/errors";
 import { fetchOnboarding, type OnboardingScreen } from "@/lib/onboarding";
+import { fetchNews, type NewsItem } from "@/lib/news";
 import { fetchPages, type PageInfo } from "@/lib/pages";
 import { supabase } from "@/lib/supabase";
 
 const field = "w-full rounded-xl border border-line bg-white p-3 outline-none focus:border-brand";
 const button = "rounded-xl bg-brand px-5 py-3 font-semibold text-white disabled:opacity-50";
 
-type Tab = "pages" | "onboarding";
+type Tab = "pages" | "onboarding" | "news";
+type Draft = { title: string; body: string; image_url: string; link_url: string };
+const EMPTY_DRAFT: Draft = { title: "", body: "", image_url: "", link_url: "" };
 
 export default function Admin() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [signedIn, setSignedIn] = useState(false);
-  const [tab, setTab] = useState<Tab>("pages");
+  const [tab, setTab] = useState<Tab>("news");
   const [pages, setPages] = useState<PageInfo[]>([]);
   const [screens, setScreens] = useState<OnboardingScreen[]>([]);
+  const [news, setNews] = useState<NewsItem[]>([]);
+  const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [msg, setMsg] = useState("");
+
+  const loadNews = async () => setNews(await fetchNews(true));
 
   const load = async () => {
     if (!supabase) {
@@ -40,6 +47,7 @@ export default function Admin() {
     if (data) {
       setScreens(await fetchOnboarding(true));
       setPages(await fetchPages());
+      await loadNews();
     }
   };
 
@@ -62,6 +70,7 @@ export default function Admin() {
     await supabase?.auth.signOut();
     setScreens([]);
     setPages([]);
+    setNews([]);
     await load();
   };
 
@@ -96,6 +105,49 @@ export default function Admin() {
     setMsg(error ? errorMessage(error) : `Écran ${s.position} enregistré`);
   };
 
+  const addNews = async () => {
+    if (!supabase) return;
+    if (draft.title.trim().length < 3) return setMsg("Le titre doit faire 3 caractères minimum");
+    const { error } = await supabase.from("news").insert({
+      title: draft.title.trim(),
+      body: draft.body.trim(),
+      image_url: draft.image_url.trim() || null,
+      link_url: draft.link_url.trim() || null,
+      active: true,
+    });
+    if (error) return setMsg(errorMessage(error));
+    setDraft(EMPTY_DRAFT);
+    setMsg("Actualité ajoutée");
+    await loadNews();
+  };
+
+  const updateNews = (index: number, patch: Partial<NewsItem>) =>
+    setNews((list) => list.map((n, i) => (i === index ? { ...n, ...patch } : n)));
+
+  const saveNews = async (n: NewsItem) => {
+    if (!supabase) return;
+    const { error } = await supabase
+      .from("news")
+      .update({
+        title: n.title,
+        body: n.body,
+        image_url: n.image_url || null,
+        link_url: n.link_url || null,
+        active: n.active,
+        position: n.position,
+      })
+      .eq("id", n.id);
+    setMsg(error ? errorMessage(error) : "Actualité enregistrée");
+  };
+
+  const deleteNews = async (n: NewsItem) => {
+    if (!supabase || !window.confirm(`Supprimer « ${n.title} » ?`)) return;
+    const { error } = await supabase.from("news").delete().eq("id", n.id);
+    if (error) return setMsg(errorMessage(error));
+    setMsg("Actualité supprimée");
+    await loadNews();
+  };
+
   if (isAdmin === null) return <main className="p-6 text-navy/60">Chargement…</main>;
 
   if (!isAdmin) {
@@ -113,6 +165,12 @@ export default function Admin() {
     );
   }
 
+  const TABS: { key: Tab; label: string }[] = [
+    { key: "news", label: "Actualités" },
+    { key: "pages", label: "Pages" },
+    { key: "onboarding", label: "Onboarding" },
+  ];
+
   return (
     <main className="mx-auto max-w-2xl p-4">
       <header className="mb-6 flex items-center justify-between rounded-2xl bg-sky-gradient p-5 text-white shadow-lg">
@@ -122,19 +180,64 @@ export default function Admin() {
         </button>
       </header>
 
-      <div className="mb-5 grid grid-cols-2 gap-2 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-line">
-        {(["pages", "onboarding"] as Tab[]).map((t) => (
+      <div className="mb-5 grid grid-cols-3 gap-2 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-line">
+        {TABS.map((t) => (
           <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={`rounded-xl py-2.5 text-sm font-bold transition ${tab === t ? "bg-brand text-white shadow-md shadow-brand/30" : "text-navy/60"}`}
+            key={t.key}
+            onClick={() => setTab(t.key)}
+            className={`rounded-xl py-2.5 text-sm font-bold transition ${tab === t.key ? "bg-brand text-white shadow-md shadow-brand/30" : "text-navy/60"}`}
           >
-            {t === "pages" ? "Pages" : "Onboarding"}
+            {t.label}
           </button>
         ))}
       </div>
 
       {msg && <p className="mb-4 rounded-xl bg-green/15 p-3 text-sm font-medium text-navy">{msg}</p>}
+
+      {tab === "news" && (
+        <section className="flex flex-col gap-5">
+          <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-line">
+            <h2 className="mb-1 font-bold text-brand">Nouvelle actualité</h2>
+            <p className="mb-4 text-xs text-navy/50">Affichée en carrousel vertical sur l'accueil du catalogue.</p>
+            <div className="flex flex-col gap-3">
+              <input className={field} placeholder="Titre" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
+              <textarea className={field} rows={2} placeholder="Texte (facultatif)" value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} />
+              <input className={field} placeholder="URL de l'image (facultatif)" value={draft.image_url} onChange={(e) => setDraft({ ...draft, image_url: e.target.value })} />
+              <input className={field} placeholder="Lien « En savoir plus » (facultatif)" value={draft.link_url} onChange={(e) => setDraft({ ...draft, link_url: e.target.value })} />
+              <button onClick={addNews} className={`${button} self-start`}>Ajouter l'actualité</button>
+            </div>
+          </div>
+
+          {news.map((n, i) => (
+            <div key={n.id} className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-line">
+              <div className="mb-3 flex items-center justify-between">
+                <span className={`rounded-full px-3 py-1 text-xs font-bold ${n.active ? "bg-green/15 text-navy" : "bg-line text-navy/50"}`}>
+                  {n.active ? "Affichée" : "Masquée"}
+                </span>
+                <button onClick={() => deleteNews(n)} className="text-sm font-bold text-rose">Supprimer</button>
+              </div>
+              <div className="flex flex-col gap-3">
+                <input className={field} value={n.title} onChange={(e) => updateNews(i, { title: e.target.value })} />
+                <textarea className={field} rows={2} value={n.body} onChange={(e) => updateNews(i, { body: e.target.value })} />
+                <input className={field} placeholder="URL de l'image" value={n.image_url ?? ""} onChange={(e) => updateNews(i, { image_url: e.target.value })} />
+                <input className={field} placeholder="Lien" value={n.link_url ?? ""} onChange={(e) => updateNews(i, { link_url: e.target.value })} />
+                <div className="flex items-center gap-4">
+                  <label className="flex items-center gap-2 text-sm">
+                    <input type="checkbox" className="accent-brand" checked={n.active} onChange={(e) => updateNews(i, { active: e.target.checked })} />
+                    Afficher
+                  </label>
+                  <label className="flex items-center gap-2 text-sm">
+                    Ordre
+                    <input type="number" className="w-20 rounded-lg border border-line p-2" value={n.position} onChange={(e) => updateNews(i, { position: Number(e.target.value) || 0 })} />
+                  </label>
+                </div>
+                <button onClick={() => saveNews(n)} className={`${button} self-start`}>Enregistrer</button>
+              </div>
+            </div>
+          ))}
+          {news.length === 0 && <p className="text-sm text-navy/50">Aucune actualité pour le moment.</p>}
+        </section>
+      )}
 
       {tab === "pages" && (
         <section className="flex flex-col gap-3">
