@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import NewsCarousel from "@/components/NewsCarousel";
+import { useAppName } from "@/lib/app-settings";
 import { fetchCatalogPartners, promoActive, trackClick, type AffiliateLink } from "@/lib/affiliate";
 import { flag } from "@/lib/countries";
 import { errorMessage } from "@/lib/errors";
@@ -109,6 +110,7 @@ function AppCard({ c, index }: { c: Card; index: number }) {
 }
 
 export default function AppCatalogue() {
+  const appName = useAppName();
   const [products, setProducts] = useState<Product[]>([]);
   const [partners, setPartners] = useState<AffiliateLink[]>([]);
   const [featured, setFeatured] = useState<Product[]>([]);
@@ -174,7 +176,7 @@ export default function AppCatalogue() {
             <input
               value={query}
               onChange={(e) => pick(() => setQuery(e.target.value))}
-              placeholder="Rechercher sur MARKET"
+              placeholder={`Rechercher sur ${appName}`}
               className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-navy/40"
             />
           </div>

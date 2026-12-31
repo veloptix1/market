@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import NewsCarousel from "@/components/NewsCarousel";
 import Onboarding from "@/components/Onboarding";
+import { AppName } from "@/components/AppName";
 import { flag } from "@/lib/countries";
 import { errorMessage } from "@/lib/errors";
 import { fetchOnboarding, onboardingVersion, type OnboardingScreen } from "@/lib/onboarding";
@@ -81,7 +82,7 @@ export default function Home() {
 
       <header className="mx-auto flex max-w-3xl items-center justify-between px-5 pt-5">
         <span className="text-2xl font-extrabold tracking-tight text-navy">
-          MARKET<span className="text-rose">.</span>
+          <AppName dot />
         </span>
         <div className="flex items-center gap-2">
           <a href="/connexion" className="rounded-full bg-white px-4 py-2 text-sm font-bold text-brand shadow-sm ring-1 ring-line">Connexion</a>
@@ -163,7 +164,7 @@ export default function Home() {
         <footer className="mt-10 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-navy/50">
           <a href="/conditions" className="font-semibold text-brand">Conditions</a>
           <a href="/confidentialite" className="font-semibold text-brand">Confidentialité</a>
-          <span>© 2026 MARKET</span>
+          <span>© 2026 <AppName /></span>
         </footer>
       </main>
     </div>

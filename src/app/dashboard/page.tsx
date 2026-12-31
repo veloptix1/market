@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import NewsCarousel from "@/components/NewsCarousel";
+import { AppName } from "@/components/AppName";
 import AppCatalogue from "@/components/AppCatalogue";
 import { usePlatform } from "@/lib/platform";
 import { fetchCatalogPartners, promoActive, trackClick, type AffiliateLink } from "@/lib/affiliate";
@@ -174,7 +175,7 @@ function WebCatalogue() {
   return (
     <div className="animate-fade-up pb-4">
       <header className="flex items-center justify-between pt-4">
-        <span className="text-2xl font-extrabold tracking-tight text-navy">MARKET<span className="text-rose">.</span></span>
+        <span className="text-2xl font-extrabold tracking-tight text-navy"><AppName dot /></span>
         <div className="flex items-center gap-2">
           <button onClick={() => searchRef.current?.focus()} aria-label="Rechercher" className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand shadow-sm ring-1 ring-line transition active:scale-95">
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>

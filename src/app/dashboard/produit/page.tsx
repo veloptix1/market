@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import OrderSheet from "@/components/OrderSheet";
+import { useAppName } from "@/lib/app-settings";
 import { flag } from "@/lib/countries";
 import { errorMessage } from "@/lib/errors";
 import {
@@ -18,6 +19,7 @@ import {
 import { supabase } from "@/lib/supabase";
 
 export default function ProduitPage() {
+  const appName = useAppName();
   const [product, setProduct] = useState<Product | null>(null);
   const [categoryName, setCategoryName] = useState<string | null>(null);
   const [referral, setReferral] = useState<string | null>(null);
@@ -68,7 +70,7 @@ export default function ProduitPage() {
   const share = async () => {
     if (!product || !referral) return;
     const link = `${origin}/inscription?ref=${referral}`;
-    const text = `🛒 ${product.name}\n💰 ${money(finalPrice(product))}\n\nCommande sur MARKET : ${link}`;
+    const text = `🛒 ${product.name}\n💰 ${money(finalPrice(product))}\n\nCommande sur ${appName} : ${link}`;
     try {
       await navigator.clipboard.writeText(text);
       flash("Message copié");

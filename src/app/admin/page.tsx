@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import ImageUploader from "@/components/ImageUploader";
 import AdminPartners from "@/components/AdminPartners";
+import AdminGeneral from "@/components/AdminGeneral";
 import { errorMessage } from "@/lib/errors";
 import { fetchOnboarding, type OnboardingScreen } from "@/lib/onboarding";
 import { fetchNews, type NewsItem } from "@/lib/news";
@@ -12,7 +13,7 @@ import { supabase } from "@/lib/supabase";
 const field = "w-full rounded-xl border border-line bg-white p-3 outline-none focus:border-brand";
 const button = "rounded-xl bg-brand px-5 py-3 font-semibold text-white disabled:opacity-50";
 
-type Tab = "pages" | "onboarding" | "news" | "vedettes" | "partenaires";
+type Tab = "pages" | "onboarding" | "news" | "vedettes" | "partenaires" | "general";
 type Draft = { title: string; body: string; image_url: string; link_url: string };
 const EMPTY_DRAFT: Draft = { title: "", body: "", image_url: "", link_url: "" };
 
@@ -192,6 +193,7 @@ export default function Admin() {
     { key: "onboarding", label: "Onboarding" },
     { key: "vedettes", label: "Vedettes" },
     { key: "partenaires", label: "Partenaires" },
+    { key: "general", label: "Général" },
   ];
 
   return (
@@ -203,7 +205,7 @@ export default function Admin() {
         </button>
       </header>
 
-      <div className="mb-5 grid grid-cols-5 gap-1.5 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-line">
+      <div className="mb-5 grid grid-cols-3 gap-1.5 rounded-2xl sm:grid-cols-6 bg-white p-1.5 shadow-sm ring-1 ring-line">
         {TABS.map((t) => (
           <button
             key={t.key}
@@ -263,6 +265,7 @@ export default function Admin() {
       )}
 
       {tab === "partenaires" && <AdminPartners />}
+      {tab === "general" && <AdminGeneral />}
 
       {tab === "vedettes" && (
         <section className="flex flex-col gap-3">

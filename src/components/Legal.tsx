@@ -1,4 +1,7 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { AppName } from "@/components/AppName";
 
 export function Legal({ title, updated, children }: { title: string; updated: string; children: ReactNode }) {
   return (
@@ -8,7 +11,7 @@ export function Legal({ title, updated, children }: { title: string; updated: st
           <a href="/" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/20">
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m15 6-6 6 6 6" /></svg>
           </a>
-          <span className="text-lg font-extrabold tracking-[0.3em]">MARKET</span>
+          <AppName className="text-lg font-extrabold tracking-[0.3em]" />
           <span className="h-11 w-11" />
         </div>
         <h1 className="mx-auto mt-6 max-w-2xl text-3xl font-extrabold tracking-tight">{title}</h1>
