@@ -3,16 +3,21 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { errorMessage } from "@/lib/errors";
 import { fetchOnboarding, type OnboardingScreen } from "@/lib/onboarding";
+import { fetchPages, type PageInfo } from "@/lib/pages";
 import { supabase } from "@/lib/supabase";
 
 const field = "w-full rounded-xl border border-line bg-white p-3 outline-none focus:border-brand";
 const button = "rounded-xl bg-brand px-5 py-3 font-semibold text-white disabled:opacity-50";
+
+type Tab = "pages" | "onboarding";
 
 export default function Admin() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [signedIn, setSignedIn] = useState(false);
+  const [tab, setTab] = useState<Tab>("pages");
+  const [pages, setPages] = useState<PageInfo[]>([]);
   const [screens, setScreens] = useState<OnboardingScreen[]>([]);
   const [msg, setMsg] = useState("");
 
@@ -32,7 +37,10 @@ export default function Admin() {
     }
     const { data } = await supabase.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
     setIsAdmin(!!data);
-    if (data) setScreens(await fetchOnboarding(true));
+    if (data) {
+      setScreens(await fetchOnboarding(true));
+      setPages(await fetchPages());
+    }
   };
 
   useEffect(() => {
@@ -53,7 +61,20 @@ export default function Admin() {
   const signOut = async () => {
     await supabase?.auth.signOut();
     setScreens([]);
+    setPages([]);
     await load();
+  };
+
+  const togglePage = async (p: PageInfo) => {
+    if (!supabase) return;
+    const next = !p.active;
+    const { error } = await supabase
+      .from("app_pages")
+      .update({ active: next, updated_at: new Date().toISOString() })
+      .eq("key", p.key);
+    if (error) return setMsg(errorMessage(error));
+    setPages((list) => list.map((x) => (x.key === p.key ? { ...x, active: next } : x)));
+    setMsg(`${p.label} ${next ? "activée" : "désactivée"}`);
   };
 
   const update = (index: number, patch: Partial<OnboardingScreen>) =>
@@ -80,7 +101,7 @@ export default function Admin() {
   if (!isAdmin) {
     return (
       <main className="mx-auto max-w-sm p-6">
-        <h1 className="mb-6 text-2xl font-extrabold text-brand">Administration</h1>
+        <h1 className="mb-6 text-2xl font-extrabold text-brand">Administration MARKET</h1>
         <form onSubmit={signIn} className="flex flex-col gap-3">
           <input className={field} type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           <input className={field} type="password" placeholder="Mot de passe" value={password} onChange={(e) => setPassword(e.target.value)} required />
@@ -94,34 +115,68 @@ export default function Admin() {
 
   return (
     <main className="mx-auto max-w-2xl p-4">
-      <header className="mb-6 flex items-center justify-between rounded-2xl bg-brand p-5 text-white">
-        <h1 className="text-xl font-extrabold">Onboarding</h1>
-        <button onClick={signOut} className="rounded-full bg-white/15 px-4 py-1.5 text-sm">
+      <header className="mb-6 flex items-center justify-between rounded-2xl bg-sky-gradient p-5 text-white shadow-lg">
+        <h1 className="text-xl font-extrabold">Admin MARKET</h1>
+        <button onClick={signOut} className="rounded-full bg-white/20 px-4 py-1.5 text-sm">
           Se déconnecter
         </button>
       </header>
-      {msg && <p className="mb-4 rounded-xl bg-green/15 p-3 text-sm font-medium text-navy">{msg}</p>}
 
-      <div className="flex flex-col gap-5">
-        {screens.map((s, i) => (
-          <section key={s.id} className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-line">
-            <h2 className="mb-4 font-bold text-brand">Écran {s.position}</h2>
-            <div className="flex flex-col gap-3">
-              <input className={field} placeholder="Titre" value={s.title} onChange={(e) => update(i, { title: e.target.value })} />
-              <textarea className={field} rows={3} placeholder="Texte" value={s.body} onChange={(e) => update(i, { body: e.target.value })} />
-              <input className={field} placeholder="URL de l'image (optionnel)" value={s.image_url ?? ""} onChange={(e) => update(i, { image_url: e.target.value })} />
-              <input className={field} placeholder="Texte du bouton" value={s.cta_label} onChange={(e) => update(i, { cta_label: e.target.value })} />
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" className="accent-brand" checked={s.active} onChange={(e) => update(i, { active: e.target.checked })} />
-                Afficher cet écran
-              </label>
-              <button onClick={() => save(s)} className={`${button} self-start`}>
-                Enregistrer
-              </button>
-            </div>
-          </section>
+      <div className="mb-5 grid grid-cols-2 gap-2 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-line">
+        {(["pages", "onboarding"] as Tab[]).map((t) => (
+          <button
+            key={t}
+            onClick={() => setTab(t)}
+            className={`rounded-xl py-2.5 text-sm font-bold transition ${tab === t ? "bg-brand text-white shadow-md shadow-brand/30" : "text-navy/60"}`}
+          >
+            {t === "pages" ? "Pages" : "Onboarding"}
+          </button>
         ))}
       </div>
+
+      {msg && <p className="mb-4 rounded-xl bg-green/15 p-3 text-sm font-medium text-navy">{msg}</p>}
+
+      {tab === "pages" && (
+        <section className="flex flex-col gap-3">
+          <p className="text-sm text-navy/60">Désactive une page : les visiteurs voient un message « indisponible ».</p>
+          {pages.map((p) => (
+            <div key={p.key} className="flex items-center justify-between rounded-2xl bg-white p-4 shadow-sm ring-1 ring-line">
+              <div>
+                <p className="font-bold">{p.label}</p>
+                <p className="text-xs text-navy/50">{p.path}</p>
+              </div>
+              <button
+                onClick={() => togglePage(p)}
+                aria-label={`${p.active ? "Désactiver" : "Activer"} ${p.label}`}
+                className={`relative h-7 w-12 rounded-full transition ${p.active ? "bg-green" : "bg-line"}`}
+              >
+                <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition ${p.active ? "left-[22px]" : "left-0.5"}`} />
+              </button>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {tab === "onboarding" && (
+        <section className="flex flex-col gap-5">
+          {screens.map((s, i) => (
+            <div key={s.id} className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-line">
+              <h2 className="mb-4 font-bold text-brand">Écran {s.position}</h2>
+              <div className="flex flex-col gap-3">
+                <input className={field} placeholder="Titre" value={s.title} onChange={(e) => update(i, { title: e.target.value })} />
+                <textarea className={field} rows={3} placeholder="Texte" value={s.body} onChange={(e) => update(i, { body: e.target.value })} />
+                <input className={field} placeholder="URL de l'image (optionnel)" value={s.image_url ?? ""} onChange={(e) => update(i, { image_url: e.target.value })} />
+                <input className={field} placeholder="Texte du bouton" value={s.cta_label} onChange={(e) => update(i, { cta_label: e.target.value })} />
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" className="accent-brand" checked={s.active} onChange={(e) => update(i, { active: e.target.checked })} />
+                  Afficher cet écran
+                </label>
+                <button onClick={() => save(s)} className={`${button} self-start`}>Enregistrer</button>
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
     </main>
   );
 }

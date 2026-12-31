@@ -39,6 +39,8 @@ export default function Catalogue() {
     [products, category, query],
   );
 
+  const catName = (p: Product) => categories.find((c) => c.id === p.category_id)?.name ?? null;
+
   const chip = (active: boolean) =>
     `shrink-0 rounded-2xl px-4 py-2 text-sm font-semibold transition ${
       active ? "bg-navy text-white shadow-md" : "bg-white text-navy ring-1 ring-line"
@@ -80,9 +82,9 @@ export default function Catalogue() {
                     {p.name.charAt(0).toUpperCase()}
                   </div>
                 )}
-                {p.product_categories && (
+                {catName(p) && (
                   <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-xs font-bold text-orange">
-                    {p.product_categories.name}
+                    {catName(p)}
                   </span>
                 )}
               </div>

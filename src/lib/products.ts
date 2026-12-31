@@ -9,7 +9,6 @@ export type Product = {
   price_usd: number;
   lead_days: number;
   category_id: number | null;
-  product_categories: { name: string } | null;
 };
 
 export type Category = { id: number; name: string };
@@ -24,11 +23,11 @@ export async function fetchCatalog(): Promise<Product[]> {
   if (!supabase) throw new Error("Supabase non configuré");
   const { data, error } = await supabase
     .from("products")
-    .select("id,name,description,image_url,origin,price_usd,lead_days,category_id,product_categories(name)")
+    .select("id,name,description,image_url,origin,price_usd,lead_days,category_id")
     .eq("active", true)
     .order("id");
   if (error) throw error;
-  return (data ?? []) as unknown as Product[];
+  return (data ?? []) as Product[];
 }
 
 export async function fetchCategories(): Promise<Category[]> {

@@ -1,7 +1,8 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { fetchPageStatus, pageKeyForPath } from "@/lib/pages";
 
 const icon = (d: ReactNode) => (
   <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -34,10 +35,21 @@ const ITEMS = [
 
 export default function BottomNav() {
   const path = usePathname();
+  const [enabled, setEnabled] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    fetchPageStatus().then(setEnabled).catch(() => setEnabled({}));
+  }, []);
+
+  const items = ITEMS.filter((item) => {
+    const key = pageKeyForPath(item.href);
+    return !key || enabled[key] !== false;
+  });
+
   return (
-    <nav className="fixed inset-x-0 bottom-4 z-40 mx-auto w-[calc(100%-2rem)] max-w-sm rounded-full bg-white/95 p-1.5 shadow-xl shadow-navy/15 ring-1 ring-line backdrop-blur pb-[calc(0.375rem+env(safe-area-inset-bottom))]">
-      <ul className="grid grid-cols-4 gap-1">
-        {ITEMS.map((item) => {
+    <nav className="fixed inset-x-0 bottom-4 z-40 mx-auto w-[calc(100%-2rem)] max-w-sm rounded-full bg-white/95 p-1.5 shadow-xl shadow-navy/15 ring-1 ring-line backdrop-blur">
+      <ul className="grid gap-1" style={{ gridTemplateColumns: `repeat(${items.length || 1}, minmax(0, 1fr))` }}>
+        {items.map((item) => {
           const active = path === item.href;
           return (
             <li key={item.href}>
