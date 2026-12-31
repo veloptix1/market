@@ -50,7 +50,7 @@ export default function BottomNav() {
     <nav className="fixed inset-x-0 bottom-4 z-40 mx-auto w-[calc(100%-2rem)] max-w-sm rounded-full bg-sky-gradient p-1.5 shadow-2xl shadow-brand/40 ring-1 ring-white/25">
       <ul className="grid gap-1" style={{ gridTemplateColumns: `repeat(${items.length || 1}, minmax(0, 1fr))` }}>
         {items.map((item) => {
-          const active = path === item.href;
+          const active = path === item.href || path.startsWith(item.href + "/");
           return (
             <li key={item.href}>
               <a
