@@ -21,17 +21,20 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     })();
   }, [router]);
 
-  if (!ready) return <div className="flex min-h-dvh items-center justify-center text-navy/60">Chargement…</div>;
+  if (!ready) {
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-surface">
+        <span className="text-3xl font-extrabold tracking-tight text-brand">MARKET</span>
+        <div className="relative h-1.5 w-40 overflow-hidden rounded-full bg-line">
+          <div className="loader-bar absolute inset-y-0 left-0 w-1/3 rounded-full" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-dvh pb-24">
-      <header className="bg-sky-gradient text-white">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-4">
-          <a href="/dashboard" className="text-xl font-extrabold tracking-tight">MARKET</a>
-          <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">Catalogue</span>
-        </div>
-      </header>
-      <div className="mx-auto max-w-3xl px-4 pt-5">{children}</div>
+      <div className="mx-auto max-w-3xl px-4 pt-0">{children}</div>
       <BottomNav />
     </div>
   );

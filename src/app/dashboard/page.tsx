@@ -141,10 +141,11 @@ export default function Catalogue() {
 
   return (
     <>
-      <section className="bg-hero animate-fade-up relative -mx-4 overflow-hidden rounded-b-[2.5rem] px-5 pb-7 pt-5 text-white shadow-2xl shadow-rose/20">
+      <section className="bg-hero animate-fade-up relative -mx-4 overflow-hidden px-5 pb-8 pt-8 text-white">
         <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 animate-blob rounded-full bg-white/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 animate-blob rounded-full bg-rose/25 blur-3xl [animation-delay:2s]" />
+        <div className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 animate-blob rounded-full bg-rose/15 blur-3xl [animation-delay:2s]" />
         <div className="relative">
+          <p className="mb-4 text-base font-extrabold tracking-[0.3em] text-white">MARKET</p>
           <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-white/70">Nouveautés</p>
           <div className="mt-3">
             <NewsCarousel />
@@ -181,7 +182,7 @@ export default function Catalogue() {
       {error && <p className="mt-6 rounded-2xl border border-rose/30 bg-white p-4 text-sm text-rose">{error}</p>}
 
       {loading ? (
-        <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
             <li key={i}><SkeletonCard /></li>
           ))}
@@ -206,7 +207,7 @@ export default function Catalogue() {
           <p className="mt-5 text-xs font-semibold text-navy/50">
             {(current - 1) * PAGE_SIZE + 1}–{Math.min(current * PAGE_SIZE, filtered.length)} sur {filtered.length}
           </p>
-          <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <ul className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3">
             {visible.map((p, i) => (
               <li key={p.id}>
                 <ProductCard p={p} index={i} catName={catName(p)} />

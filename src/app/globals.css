@@ -79,3 +79,34 @@ body {
     radial-gradient(120% 80% at 100% 110%, rgba(244, 59, 99, 0.55) 0%, rgba(244, 59, 99, 0) 55%),
     linear-gradient(160deg, #19c3ef 0%, #1270f0 55%, #0b4fd0 100%);
 }
+
+/* Dégradé bleu propre, avec seulement une touche de rouge */
+.bg-hero {
+  background:
+    radial-gradient(90% 55% at 100% 115%, rgba(244, 59, 99, 0.22) 0%, rgba(244, 59, 99, 0) 60%),
+    linear-gradient(165deg, #1ec8f2 0%, #1270f0 60%, #0f62e6 100%);
+}
+
+/* Chargement aux couleurs du site */
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(25, 195, 239, 0.12) 0%,
+    rgba(18, 112, 240, 0.22) 35%,
+    rgba(244, 59, 99, 0.10) 50%,
+    rgba(18, 112, 240, 0.22) 65%,
+    rgba(25, 195, 239, 0.12) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes sweep {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(260%); }
+}
+
+.loader-bar {
+  background: linear-gradient(90deg, #19c3ef, #1270f0, #f43b63);
+  animation: sweep 1.2s ease-in-out infinite;
+}
