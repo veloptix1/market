@@ -3,14 +3,14 @@
 import { useEffect, useState } from "react";
 import { flag } from "@/lib/countries";
 import { errorMessage } from "@/lib/errors";
-import { STATUS_KEYS, STATUS_STEPS, usd } from "@/lib/products";
+import { STATUS_KEYS, STATUS_STEPS, money } from "@/lib/products";
 import { supabase } from "@/lib/supabase";
 
 type Row = {
   id: number;
   quantity: number;
-  total_usd: number;
-  deposit_usd: number;
+  total_fcfa: number;
+  deposit_fcfa: number;
   status: string;
   destination: string;
   created_at: string;
@@ -28,7 +28,7 @@ export default function Precommandes() {
         if (!supabase) throw new Error("Supabase non configuré");
         const { data, error } = await supabase
           .from("orders")
-          .select("id,quantity,total_usd,deposit_usd,status,destination,created_at,products(name)")
+          .select("id,quantity,total_fcfa,deposit_fcfa,status,destination,created_at,products(name)")
           .order("created_at", { ascending: false });
         if (error) throw error;
         setRows((data ?? []) as unknown as Row[]);
@@ -68,8 +68,8 @@ export default function Precommandes() {
               </div>
 
               <div className="mt-4 flex justify-between text-sm">
-                <span className="text-navy/60">Total {usd(r.total_usd)}</span>
-                <span className="font-bold text-orange">Acompte {usd(r.deposit_usd)}</span>
+                <span className="text-navy/60">Total {money(r.total_fcfa)}</span>
+                <span className="font-bold text-orange">Acompte {money(r.deposit_fcfa)}</span>
               </div>
             </li>
           );

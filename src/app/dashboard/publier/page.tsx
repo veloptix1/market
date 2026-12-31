@@ -64,7 +64,7 @@ const EMPTY_ZONE: ZoneDraft = { country: "", city: "", custom: "", details: "" }
 const EMPTY_SPEC: Spec = { label: "", value: "" };
 
 const num = (s: string) => Number(s.replace(",", "."));
-const isMoney = (s: string) => /^\d+([.,]\d{1,2})?$/.test(s) && num(s) > 0;
+const isMoney = (s: string) => /^\d+$/.test(s) && num(s) > 0;
 
 function validate(f: Form, files: File[], specs: Spec[], zones: DeliveryZone[]): Errors {
   const e: Errors = {};
@@ -219,8 +219,8 @@ export default function Publier() {
           description: form.description.trim(),
           category_id: Number(form.categoryId),
           origin: form.origin,
-          price_usd: num(form.price),
-          promo_price_usd: form.promo ? num(form.promo) : null,
+          price_fcfa: num(form.price),
+          promo_price_fcfa: form.promo ? num(form.promo) : null,
           lead_days: needsDelay(form.kind) ? Number(form.leadDays) : 1,
           stock: needsStock(form.kind) ? Number(form.stock) : null,
           delivery: zones,
@@ -330,16 +330,16 @@ export default function Publier() {
         </Section>
 
         <Section n={4} title="Prix">
-          <Field label="Prix d'achat (USD)" error={errors.price} hint="Le prix normal, affiché barré si une réduction existe">
+          <Field label="Prix d'achat (FCFA)" error={errors.price} hint="Le prix normal, affiché barré si une réduction existe">
             <div className="relative">
-              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 font-bold text-navy/40">$</span>
-              <input className={`${inputClass(errors.price)} pl-9`} inputMode="decimal" placeholder="0.00" value={form.price} onChange={(e) => set("price", e.target.value)} />
+              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 font-bold text-navy/40">FCFA</span>
+              <input className={`${inputClass(errors.price)} pl-16`} inputMode="decimal" placeholder="0" value={form.price} onChange={(e) => set("price", e.target.value)} />
             </div>
           </Field>
-          <Field label="Prix de réduction (USD)" optional error={errors.promo} hint="Le prix que paie le client, inférieur au prix d'achat">
+          <Field label="Prix de réduction (FCFA)" optional error={errors.promo} hint="Le prix que paie le client, inférieur au prix d'achat">
             <div className="relative">
-              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 font-bold text-navy/40">$</span>
-              <input className={`${inputClass(errors.promo)} pl-9`} inputMode="decimal" placeholder="0.00" value={form.promo} onChange={(e) => set("promo", e.target.value)} />
+              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 font-bold text-navy/40">FCFA</span>
+              <input className={`${inputClass(errors.promo)} pl-16`} inputMode="decimal" placeholder="0" value={form.promo} onChange={(e) => set("promo", e.target.value)} />
             </div>
           </Field>
         </Section>

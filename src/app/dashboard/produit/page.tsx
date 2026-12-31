@@ -12,7 +12,7 @@ import {
   fetchProduct,
   finalPrice,
   photosOf,
-  usd,
+  money,
   type Product,
 } from "@/lib/products";
 import { supabase } from "@/lib/supabase";
@@ -70,7 +70,7 @@ export default function ProduitPage() {
   const share = async () => {
     if (!product || !referral) return;
     const link = `${origin}/inscription?ref=${referral}`;
-    const text = `🛒 ${product.name}\n💰 ${usd(finalPrice(product))}\n\nCommande sur MARKET : ${link}`;
+    const text = `🛒 ${product.name}\n💰 ${money(finalPrice(product))}\n\nCommande sur MARKET : ${link}`;
     try {
       await navigator.clipboard.writeText(text);
       flash("Message copié");
@@ -130,10 +130,10 @@ export default function ProduitPage() {
         <h1 className="mt-3 text-2xl font-extrabold leading-tight">{product.name}</h1>
 
         <div className="mt-4 flex flex-wrap items-end gap-3">
-          <span className="text-3xl font-extrabold text-brand">{usd(finalPrice(product))}</span>
+          <span className="text-3xl font-extrabold text-brand">{money(finalPrice(product))}</span>
           {pct > 0 && (
             <>
-              <span className="text-base text-navy/40 line-through">{usd(product.price_usd)}</span>
+              <span className="text-base text-navy/40 line-through">{money(product.price_fcfa)}</span>
               <span className="rounded-full bg-rose px-2.5 py-1 text-xs font-extrabold text-white">-{pct}%</span>
             </>
           )}

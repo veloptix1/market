@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { flag } from "@/lib/countries";
 import { errorMessage } from "@/lib/errors";
-import { countryName, finalPrice, KIND_LABEL, usd, type Product } from "@/lib/products";
+import { countryName, finalPrice, KIND_LABEL, money, type Product } from "@/lib/products";
 import { supabase } from "@/lib/supabase";
 
 export default function OrderSheet({ product, onClose }: { product: Product; onClose: () => void }) {
@@ -18,7 +18,7 @@ export default function OrderSheet({ product, onClose }: { product: Product; onC
   const current = zones[zone];
   const unit = finalPrice(product);
   const total = unit * (physical ? quantity : 1);
-  const deposit = total * 0.3;
+  const deposit = Math.round(total * 0.3);
 
   const submit = async () => {
     if (!supabase || !current) return;
@@ -52,7 +52,7 @@ export default function OrderSheet({ product, onClose }: { product: Product; onC
           <>
             <h2 className="text-xl font-extrabold">{product.name}</h2>
             <p className="mt-1 text-sm text-navy/60">
-              {usd(unit)} · {KIND_LABEL[product.kind]}
+              {money(unit)} · {KIND_LABEL[product.kind]}
               {physical && ` · livraison en ${product.lead_days} jours`}
             </p>
 
@@ -88,9 +88,9 @@ export default function OrderSheet({ product, onClose }: { product: Product; onC
             </div>
 
             <div className="mt-6 space-y-2 rounded-2xl bg-surface p-4 text-sm">
-              <div className="flex justify-between"><span className="text-navy/60">Total</span><span className="font-bold">{usd(total)}</span></div>
-              <div className="flex justify-between"><span className="text-navy/60">Acompte (30 %)</span><span className="font-bold text-orange">{usd(deposit)}</span></div>
-              <div className="flex justify-between"><span className="text-navy/60">Solde</span><span className="font-bold">{usd(total - deposit)}</span></div>
+              <div className="flex justify-between"><span className="text-navy/60">Total</span><span className="font-bold">{money(total)}</span></div>
+              <div className="flex justify-between"><span className="text-navy/60">Acompte (30 %)</span><span className="font-bold text-orange">{money(deposit)}</span></div>
+              <div className="flex justify-between"><span className="text-navy/60">Solde</span><span className="font-bold">{money(total - deposit)}</span></div>
             </div>
 
             {error && <p className="mt-4 rounded-2xl bg-rose/10 p-3 text-sm font-medium text-rose">{error}</p>}

@@ -7,10 +7,10 @@ import { errorMessage } from "@/lib/errors";
 import { fetchOnboarding, onboardingVersion, type OnboardingScreen } from "@/lib/onboarding";
 import { supabase } from "@/lib/supabase";
 
-type Product = { id: number; name: string; origin: string; price_usd: number; lead_days: number };
+type Product = { id: number; name: string; origin: string; price_fcfa: number; lead_days: number };
 
 const countries = new Intl.DisplayNames(["fr"], { type: "region" });
-const usd = (n: number) => n.toLocaleString("fr-FR", { style: "currency", currency: "USD" });
+const money = (n: number) => `${Math.round(n).toLocaleString("fr-FR")} FCFA`;
 
 export default function Home() {
   const router = useRouter();
@@ -38,7 +38,7 @@ export default function Home() {
         if (!supabase) throw new Error("Supabase non configuré : variables NEXT_PUBLIC_SUPABASE_* absentes");
         const { data, error } = await supabase
           .from("products")
-          .select("id,name,origin,price_usd,lead_days")
+          .select("id,name,origin,price_fcfa,lead_days")
           .eq("active", true)
           .order("id");
         if (error) throw error;
@@ -63,7 +63,7 @@ export default function Home() {
 
       <header className="bg-sky-gradient text-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-4">
-          <span className="text-xl font-extrabold tracking-tight">MARKET</span>
+          <span className="text-xl font-extrabold tracking-tight">Import</span>
           <div className="flex gap-2">
             <a href="/connexion" className="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">Se connecter</a>
             <a href="/inscription" className="rounded-full bg-green px-3 py-1 text-xs font-bold text-navy">Créer un compte</a>
@@ -110,7 +110,7 @@ export default function Home() {
                   </span>
                   <p className="mt-3 text-lg font-bold">{p.name}</p>
                   <div className="mt-4 flex items-end justify-between">
-                    <p className="text-2xl font-extrabold text-brand">{usd(p.price_usd)}</p>
+                    <p className="text-2xl font-extrabold text-brand">{money(p.price_fcfa)}</p>
                     <span className="rounded-lg bg-gold/20 px-2.5 py-1 text-xs font-bold text-orange">
                       {p.lead_days} jours
                     </span>

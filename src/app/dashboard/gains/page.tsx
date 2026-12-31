@@ -2,14 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { errorMessage } from "@/lib/errors";
-import { usd } from "@/lib/products";
+import { money } from "@/lib/products";
 import { supabase } from "@/lib/supabase";
 
-type Stats = { referrals: number; pending_usd: number; paid_usd: number };
-type Commission = { id: number; amount_usd: number; status: string; created_at: string };
+type Stats = { referrals: number; pending_fcfa: number; paid_fcfa: number };
+type Commission = { id: number; amount_fcfa: number; status: string; created_at: string };
 
 export default function Gains() {
-  const [stats, setStats] = useState<Stats>({ referrals: 0, pending_usd: 0, paid_usd: 0 });
+  const [stats, setStats] = useState<Stats>({ referrals: 0, pending_fcfa: 0, paid_fcfa: 0 });
   const [items, setItems] = useState<Commission[]>([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -20,11 +20,11 @@ export default function Gains() {
         const { data, error } = await supabase.rpc("my_referral_stats");
         if (error) throw error;
         const row = (data as Stats[] | null)?.[0];
-        if (row) setStats({ referrals: row.referrals, pending_usd: Number(row.pending_usd), paid_usd: Number(row.paid_usd) });
+        if (row) setStats({ referrals: row.referrals, pending_fcfa: Number(row.pending_fcfa), paid_fcfa: Number(row.paid_fcfa) });
 
         const { data: rows, error: rowsErr } = await supabase
           .from("commissions")
-          .select("id,amount_usd,status,created_at")
+          .select("id,amount_fcfa,status,created_at")
           .order("created_at", { ascending: false });
         if (rowsErr) throw rowsErr;
         setItems((rows ?? []) as Commission[]);
@@ -46,11 +46,11 @@ export default function Gains() {
         </div>
         <div className="rounded-3xl bg-gold p-5 text-navy shadow-lg">
           <p className="text-sm font-semibold">En attente</p>
-          <p className="mt-2 text-3xl font-extrabold">{usd(stats.pending_usd)}</p>
+          <p className="mt-2 text-3xl font-extrabold">{money(stats.pending_fcfa)}</p>
         </div>
         <div className="col-span-2 rounded-3xl bg-green p-5 text-navy shadow-lg">
           <p className="text-sm font-semibold">Gains payés</p>
-          <p className="mt-2 text-3xl font-extrabold">{usd(stats.paid_usd)}</p>
+          <p className="mt-2 text-3xl font-extrabold">{money(stats.paid_fcfa)}</p>
         </div>
       </div>
 
@@ -64,7 +64,7 @@ export default function Gains() {
           {items.map((c) => (
             <li key={c.id} className="flex items-center justify-between rounded-2xl bg-white p-4 shadow-sm ring-1 ring-line">
               <div>
-                <p className="font-bold">{usd(c.amount_usd)}</p>
+                <p className="font-bold">{money(c.amount_fcfa)}</p>
                 <p className="text-xs text-navy/60">{new Date(c.created_at).toLocaleDateString("fr-FR")}</p>
               </div>
               <span className={`rounded-full px-3 py-1 text-xs font-bold ${c.status === "paid" ? "bg-green/15 text-navy" : "bg-gold/20 text-orange"}`}>

@@ -10,7 +10,7 @@ import {
   fetchCategories,
   finalPrice,
   photosOf,
-  usd,
+  money,
   type Category,
   type Product,
 } from "@/lib/products";
@@ -106,8 +106,8 @@ export default function Catalogue() {
                   <div className="p-3">
                     <p className="line-clamp-2 min-h-[2.5rem] text-sm font-bold leading-snug">{p.name}</p>
                     <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
-                      <span className="text-base font-extrabold text-brand">{usd(finalPrice(p))}</span>
-                      {pct > 0 && <span className="text-xs text-navy/40 line-through">{usd(p.price_usd)}</span>}
+                      <span className="text-base font-extrabold text-brand">{money(finalPrice(p))}</span>
+                      {pct > 0 && <span className="text-xs text-navy/40 line-through">{money(p.price_fcfa)}</span>}
                     </div>
                     <p className="mt-1 truncate text-[11px] text-navy/50">
                       {flag(p.origin)} {countryName.of(p.origin)}

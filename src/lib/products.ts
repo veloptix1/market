@@ -12,8 +12,8 @@ export type Product = {
   photos: string[] | null;
   kind: Kind;
   origin: string;
-  price_usd: number;
-  promo_price_usd: number | null;
+  price_fcfa: number;
+  promo_price_fcfa: number | null;
   lead_days: number;
   stock: number | null;
   specs: Spec[] | null;
@@ -32,14 +32,14 @@ export const KIND_LABEL: Record<Kind, string> = {
 };
 
 const COLUMNS =
-  "id,name,description,image_url,photos,kind,origin,price_usd,promo_price_usd,lead_days,stock,specs,delivery,category_id,owner_id";
+  "id,name,description,image_url,photos,kind,origin,price_fcfa,promo_price_fcfa,lead_days,stock,specs,delivery,category_id,owner_id";
 
-export const usd = (n: number) => n.toLocaleString("fr-FR", { style: "currency", currency: "USD" });
+export const money = (n: number) => `${Math.round(n).toLocaleString("fr-FR")} FCFA`;
 export const countryName = new Intl.DisplayNames(["fr"], { type: "region" });
 
-export const finalPrice = (p: Product) => p.promo_price_usd ?? p.price_usd;
+export const finalPrice = (p: Product) => p.promo_price_fcfa ?? p.price_fcfa;
 export const discountPct = (p: Product) =>
-  p.promo_price_usd ? Math.round((1 - p.promo_price_usd / p.price_usd) * 100) : 0;
+  p.promo_price_fcfa ? Math.round((1 - p.promo_price_fcfa / p.price_fcfa) * 100) : 0;
 export const photosOf = (p: Product): string[] =>
   p.photos && p.photos.length ? p.photos : p.image_url ? [p.image_url] : [];
 
