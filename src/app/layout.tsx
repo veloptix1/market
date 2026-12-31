@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AppTitle } from "@/components/AppName";
+import BackHandler from "@/components/BackHandler";
 import NativeLinks from "@/components/NativeLinks";
 import RouteGate from "@/components/RouteGate";
 import "./globals.css";
@@ -14,6 +15,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr">
       <body>
         <AppTitle />
+        <BackHandler />
         <NativeLinks />
         <RouteGate>{children}</RouteGate>
       </body>

@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
-export type AppSettings = { app_name: string; app_logo_url: string; download_url: string };
+export type AppSettings = { app_name: string; app_logo_url: string; download_url: string; max_photos: string };
 
-const DEFAULTS: AppSettings = { app_name: "MARKET", app_logo_url: "", download_url: "" };
+const DEFAULTS: AppSettings = { app_name: "MARKET", app_logo_url: "", download_url: "", max_photos: "6" };
 
 let cache: AppSettings | null = null;
 let pending: Promise<AppSettings> | null = null;
@@ -38,4 +38,9 @@ export function useAppSettings(): AppSettings {
 
 export function useAppName(): string {
   return useAppSettings().app_name || DEFAULTS.app_name;
+}
+
+export function useMaxPhotos(): number {
+  const n = Number(useAppSettings().max_photos);
+  return Number.isInteger(n) ? Math.min(Math.max(n, 1), 12) : 6;
 }

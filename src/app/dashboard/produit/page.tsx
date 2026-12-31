@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import AppProductView from "@/components/AppProductView";
 import OrderSheet from "@/components/OrderSheet";
+import { usePlatform } from "@/lib/platform";
 import { useAppName } from "@/lib/app-settings";
 import { flag } from "@/lib/countries";
 import { errorMessage } from "@/lib/errors";
@@ -20,6 +22,7 @@ import { supabase } from "@/lib/supabase";
 
 export default function ProduitPage() {
   const appName = useAppName();
+  const platform = usePlatform();
   const [product, setProduct] = useState<Product | null>(null);
   const [categoryName, setCategoryName] = useState<string | null>(null);
   const [referral, setReferral] = useState<string | null>(null);
@@ -79,6 +82,7 @@ export default function ProduitPage() {
     }
   };
 
+  if (platform === "native") return <AppProductView />;
   if (loading) return <p className="p-6 text-navy/60">Chargement…</p>;
   if (error || !product) {
     return (

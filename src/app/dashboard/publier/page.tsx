@@ -1,7 +1,7 @@
 "use client";
 
-import ProductForm from "@/components/ProductForm";
+import ProductEditor from "@/components/ProductEditor";
 
 export default function Publier() {
-  return <ProductForm />;
+  return <ProductEditor />;
 }

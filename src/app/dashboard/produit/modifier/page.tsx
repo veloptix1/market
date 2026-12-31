@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import ProductForm from "@/components/ProductForm";
+import ProductEditor from "@/components/ProductEditor";
 import { errorMessage } from "@/lib/errors";
 import { fetchProduct, type Product } from "@/lib/products";
 import { supabase } from "@/lib/supabase";
@@ -50,7 +50,7 @@ export default function Modifier() {
       <a href={`/dashboard/produit?id=${product.id}`} className="mb-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-brand shadow-sm ring-1 ring-line">
         ← Produit
       </a>
-      <ProductForm product={product} />
+      <ProductEditor product={product} />
     </>
   );
 }

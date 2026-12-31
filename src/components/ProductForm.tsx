@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import Field, { inputClass } from "@/components/Field";
+import { useMaxPhotos } from "@/lib/app-settings";
 import SearchSheet, { type Option } from "@/components/SearchSheet";
 import { fetchCities, type City } from "@/lib/cities";
 import { flag, type Country } from "@/lib/countries";
@@ -19,7 +20,6 @@ import {
 } from "@/lib/products";
 import { supabase } from "@/lib/supabase";
 
-const MAX_PHOTOS = 6;
 const MAX_SIZE = 5 * 1024 * 1024;
 const MAX_SPECS = 12;
 const OTHER_CITY = "__other__";
@@ -141,6 +141,7 @@ function Switch({ on, onChange, label, sub }: { on: boolean; onChange: (v: boole
 }
 
 export default function ProductForm({ product }: { product?: Product }) {
+  const maxPhotos = useMaxPhotos();
   const editing = Boolean(product);
   const [form, setForm] = useState<Form>(toForm(product));
   const [kept, setKept] = useState<string[]>(product ? photosOf(product) : []);
@@ -202,7 +203,7 @@ export default function ProductForm({ product }: { product?: Product }) {
 
   const onFiles = (list: FileList | null) => {
     if (!list) return;
-    setFiles(Array.from(list).slice(0, Math.max(0, MAX_PHOTOS - kept.length)));
+    setFiles(Array.from(list).slice(0, Math.max(0, maxPhotos - kept.length)));
     setErrors((e) => ({ ...e, photos: undefined }));
   };
 
@@ -330,7 +331,7 @@ export default function ProductForm({ product }: { product?: Product }) {
           </div>
         </Section>
 
-        <Section n={2} icon="📷" tone="from-gold/35 to-orange/20" title="Photos" hint="Jusqu'à 6 photos, 5 Mo max. La première est la couverture.">
+        <Section n={2} icon="📷" tone="from-gold/35 to-orange/20" title="Photos" hint={`Jusqu'à ${maxPhotos} photos, 5 Mo max. La première est la couverture.`}>
           <Field label="Photos" error={errors.photos}>
             <label className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[1.5rem] border-2 border-dashed bg-surface p-6 text-center transition hover:bg-brand/5 ${errors.photos ? "border-rose" : "border-brand/30"}`}>
               <span className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-sky to-brand text-2xl text-white shadow-lg shadow-brand/30">＋</span>
